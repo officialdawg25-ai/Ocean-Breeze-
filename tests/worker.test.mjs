@@ -60,7 +60,6 @@ test('Product exhibition, product detail and admin routes are wired', () => {
   assert.match(html, /model-viewer/);
   assert.match(source, /url\.pathname === "\/api\/products"/);
   assert.match(source, /url\.pathname === "\/api\/experience"/);
-  assert.match(source, /url\.pathname === "\/admin"/);
   assert.match(source, /url\.pathname\.startsWith\("\/products\/"\)/);
 });
 
@@ -89,4 +88,14 @@ test('Inline browser scripts parse without syntax errors', () => {
     .filter((content) => content.trim().length > 0);
   assert.ok(scripts.length > 0, 'expected at least one inline browser script');
   for (const content of scripts) assert.doesNotThrow(() => new Script(content));
+});
+
+test('The admin address serves the admin workspace, with or without a trailing slash', async () => {
+  const { default: worker } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+  for (const path of ['/admin', '/admin/']) {
+    const res = await worker.fetch(new Request('https://example.test' + path), {});
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('x-ocean-breeze-route'), 'admin');
+    assert.match(await res.text(), /<body class="ob-admin-mode">/);
+  }
 });
