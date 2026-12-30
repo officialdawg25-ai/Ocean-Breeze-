@@ -1,0 +1,11 @@
+// Lets Cloudflare's build deploy worker.js. The Supabase values are set on the Worker in the
+// dashboard; keep_vars stops a deploy from removing them.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ocean-breeze",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
